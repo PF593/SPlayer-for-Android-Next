@@ -163,7 +163,7 @@ const alignItems = computed(() => {
       {{ displayTrack.comment }}
     </div>
     <!-- 元信息标签行 -->
-    <div class="flex items-center gap-1.5 text-[1em] my-1 text-cover/60">
+    <div class="flex items-center gap-1.5 text-[1em] my-1 text-cover/60" data-player-badges>
       <span
         class="inline-flex items-center justify-center leading-none px-1.5 py-1.2 rounded-md border border-solid border-cover/30"
       >
@@ -226,6 +226,7 @@ const alignItems = computed(() => {
     <div
       v-if="!simple && settings.player.showPlaybackSource && playbackSourceText"
       class="max-w-full flex items-center gap-1.5 text-[1.2em] text-cover/60"
+      data-player-playback-source
     >
       <IconLucideLink2 class="shrink-0 translate-y-px text-cover/40" />
       <span

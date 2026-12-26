@@ -22,6 +22,20 @@
   padding-inline: var(--landscape-edge-padding);
 }
 
+/* 经典布局在手机横屏（通常仅约 400~444px 高）下适度收紧顶/底栏高度，将纵向空间让给封面与歌词区 */
+.phone-landscape-layout.is-layout-classic [data-player-layout="top-bar"] {
+  height: 48px;
+}
+
+.phone-landscape-layout.is-layout-classic [data-player-layout="bottom-bar"] {
+  height: 64px;
+}
+
+.phone-landscape-layout.is-layout-classic [data-player-stage] {
+  top: 48px;
+  bottom: 64px;
+}
+
 /* ── 底部控制条 ──
    上游底栏为「左块 flex-1 + 中块 clamp(360px,35%,480px) + 右块 flex-1」三段。
    手机横屏保持左右等宽（flex: 1 1 0），同时收紧两侧按钮尺寸与间距并放宽中间块下限，
@@ -85,6 +99,19 @@
   --lp-padding-x: 0.5em;
 }
 
+/* 经典布局在手机矮屏下放宽歌词底部渐隐遮罩区间，避免第 4~5 行歌词过早被 75% 遮罩截暗 */
+.phone-landscape-layout.is-layout-classic [data-player-layout="lyric"] {
+  mask: linear-gradient(
+    180deg,
+    hsla(0, 0%, 100%, 0) 0,
+    hsla(0, 0%, 100%, 0.65) 4%,
+    #fff 9%,
+    #fff 84%,
+    hsla(0, 0%, 100%, 0.65) 93%,
+    hsla(0, 0%, 100%, 0) 100%
+  );
+}
+
 /* ── 封面与控制区的竖向堆叠块 ──
    上游按宽屏取 min(50vh, 38vw)，手机横屏下封面 + 信息块总高会超出列高，
    被撑开后底部压到控制条。这里改按矮屏可用高度定基准。 */
@@ -127,43 +154,41 @@
   font-size: 1.4em;
 }
 
-/* ── 经典布局：信息块放宽 ──
-   上游封面与信息块同宽（38vw≈164px），标签行「来源/音质/歌词格式」需要 166px，
-   溢出 2px 会把最后一个标签裁掉。把栈放宽到列宽 70%、封面保持原尺寸左对齐，
-   信息块随之变宽，标签完整显示且与封面左边缘对齐。 */
+/* ── 经典布局：左栏封面与元信息同轴居中，消除靠左偏置造成的中间大片空洞 ── */
 .phone-landscape-layout.is-layout-classic [data-player-cover-stack] {
-  /* 用列宽百分比而非固定 px，界面缩放后仍与左右栏保持同一比例；微上移平衡顶/底视觉重心 */
-  width: 70% !important;
-  transform: translateY(calc(var(--landscape-viewport-h) * -0.025)) !important;
+  width: 82% !important;
+  transform: none !important;
 }
 
 .phone-landscape-layout.is-layout-classic [data-player-cover-stack] [data-player-cover="full"] {
-  width: min(calc(var(--landscape-viewport-h) * 0.35), 100%) !important;
-  border-radius: clamp(14px, calc(var(--landscape-viewport-h) * 0.045), 22px) !important;
+  width: min(calc(var(--landscape-viewport-h) * 0.41), 192px, 100%) !important;
+  margin-inline: auto;
+  border-radius: clamp(14px, calc(var(--landscape-viewport-h) * 0.042), 20px) !important;
 }
 
-/* 经典布局的歌曲信息原本绝对定位在封面下方，改为文档流后由列容器整体垂直居中 */
+/* 经典布局的歌曲信息原本绝对定位在封面下方，改为文档流后与封面整体垂直居中并收紧行距 */
 .phone-landscape-layout.is-layout-classic [data-player-track-info] {
   position: static;
-  padding-top: clamp(10px, calc(var(--landscape-viewport-h) * 0.028), 16px);
+  padding-top: clamp(8px, calc(var(--landscape-viewport-h) * 0.022), 12px);
 }
 
 .phone-landscape-layout.is-layout-classic [data-player-track-info] > div {
-  gap: 0.38em;
+  gap: 0.26em;
 }
 
-/* 无歌词或隐藏歌词居中时，封面随信息块一起居中并保证栈宽足够容纳标签行 */
+.phone-landscape-layout.is-layout-classic [data-player-badges] {
+  margin-block: 1px;
+}
+
+.phone-landscape-layout.is-layout-classic [data-player-playback-source] {
+  display: none;
+}
+
+/* 无歌词或隐藏歌词居中时，保持栈宽充足 */
 .phone-landscape-layout.is-layout-classic
   [data-player-cover-column][data-cover-centered="true"]
   [data-player-cover-stack] {
-  width: max(70%, min(100%, 280px)) !important;
-}
-
-.phone-landscape-layout.is-layout-classic
-  [data-player-cover-column][data-cover-centered="true"]
-  [data-player-cover-stack]
-  [data-player-cover="full"] {
-  margin-inline: auto;
+  width: max(76%, min(100%, 300px)) !important;
 }
 
 /* ── AM 风格：封面按高度放大，控件区单独放宽 ──
