@@ -22,17 +22,44 @@
   padding-inline: var(--landscape-edge-padding);
 }
 
-/* 经典布局在手机横屏（通常仅约 400~444px 高）下适度收紧顶/底栏高度，将纵向空间让给封面与歌词区 */
+.phone-landscape-layout [data-player-layout="top-bar"] > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+  margin-right: 12px;
+}
+
+/* 经典、全屏封面与全屏歌词布局在手机横屏（通常仅约 400~444px 高）下适度收紧顶/底栏高度，将纵向空间让给封面与歌词区 */
 .phone-landscape-layout.is-layout-classic [data-player-layout="top-bar"] {
   height: 48px;
 }
 
-.phone-landscape-layout.is-layout-classic [data-player-layout="bottom-bar"] {
+.phone-landscape-layout.is-layout-fullCover [data-player-layout="top-bar"] {
+  height: 44px;
+}
+
+.phone-landscape-layout.is-layout-fullLyric [data-player-layout="top-bar"] {
+  height: 52px;
+}
+
+.phone-landscape-layout.is-layout-classic [data-player-layout="bottom-bar"],
+.phone-landscape-layout.is-layout-fullCover [data-player-layout="bottom-bar"],
+.phone-landscape-layout.is-layout-fullLyric [data-player-layout="bottom-bar"] {
   height: 64px;
 }
 
 .phone-landscape-layout.is-layout-classic [data-player-stage] {
   top: 48px;
+  bottom: 64px;
+}
+
+.phone-landscape-layout.is-layout-fullCover [data-player-stage] {
+  /* 避免顶栏覆盖歌词来源按钮的触摸区域 */
+  top: 44px;
+  bottom: 64px;
+}
+
+.phone-landscape-layout.is-layout-fullLyric [data-player-stage] {
+  top: 56px;
   bottom: 64px;
 }
 
@@ -99,8 +126,10 @@
   --lp-padding-x: 0.5em;
 }
 
-/* 经典布局在手机矮屏下放宽歌词底部渐隐遮罩区间，避免第 4~5 行歌词过早被 75% 遮罩截暗 */
-.phone-landscape-layout.is-layout-classic [data-player-layout="lyric"] {
+/* 经典、全屏封面与全屏歌词在手机矮屏下放宽歌词底部渐隐遮罩区间，避免第 3~5 行歌词过早被 75% 遮罩截暗 */
+.phone-landscape-layout.is-layout-classic [data-player-layout="lyric"],
+.phone-landscape-layout.is-layout-fullCover [data-player-layout="lyric"],
+.phone-landscape-layout.is-layout-fullLyric [data-player-layout="lyric"] {
   mask: linear-gradient(
     180deg,
     hsla(0, 0%, 100%, 0) 0,
@@ -110,6 +139,21 @@
     hsla(0, 0%, 100%, 0.65) 93%,
     hsla(0, 0%, 100%, 0) 100%
   );
+}
+
+/* 全屏封面：收窄桌面端 80px 右内边距，给右侧浓缩头部与歌词腾出横向防换行空间 */
+.phone-landscape-layout.is-layout-fullCover [data-player-full-cover-column] {
+  padding-right: clamp(20px, calc(var(--landscape-viewport-w) * 0.035), 40px) !important;
+}
+
+/* 全屏歌词：顶栏歌曲胶囊水平居中，主舞台居中收束为舒适阅读栏宽（同时兼容原生 Kotlin 歌词层、AMLL 与 Web 歌词），
+   消除超宽屏左偏造成右侧大片空洞，又保持多语种副歌词左起阅读节奏一致 */
+.phone-landscape-layout.is-layout-fullLyric [data-player-full-lyric-column] {
+  left: 0;
+  right: 0;
+  width: min(68%, 660px);
+  margin-inline: auto;
+  padding-inline: 0 !important;
 }
 
 /* ── 封面与控制区的竖向堆叠块 ──
