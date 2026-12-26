@@ -176,8 +176,8 @@ jobs:
       - name: 生成 Release 说明
         if: startsWith(github.ref, 'refs/tags/') && matrix.variant == 'release'
         run: |
-          # --exclude='*-debug'：跳过 CI 自动创建的派生 debug tag，只对比正式版本 tag
-          PREV="$(git describe --tags --abbrev=0 --exclude='*-debug' "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          # --exclude：跳过 CI 派生的 debug tag 与 nightly tag，只对比正式版本 tag
+          PREV="$(git describe --tags --abbrev=0 --exclude='*-debug' --exclude='nightly*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
           RANGE="${PREV:+$PREV..}${GITHUB_REF_NAME}"
           {
             echo "## 更新内容"
