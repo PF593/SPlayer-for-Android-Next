@@ -8,9 +8,12 @@ import * as player from "@/core/player";
 const props = withDefaults(
   defineProps<{
     dragSort?: boolean;
+    /** 移动端触屏抽屉模式：常显移除键、扩大热区、标题区支持下拉关闭 */
+    mobile?: boolean;
   }>(),
   {
     dragSort: true,
+    mobile: false,
   },
 );
 
@@ -67,7 +70,7 @@ const onClear = (): void => {
     <div
       class="shrink-0 flex items-start justify-between gap-2 px-3 pt-3.5 pb-2.5 border-b border-b-solid border-b-on-surface/8"
     >
-      <div class="flex flex-col min-w-0">
+      <div class="flex flex-col flex-1 min-w-0" :data-mobile-queue-drag="mobile ? '' : undefined">
         <span class="text-sm font-semibold leading-tight truncate">{{ t("playlist.title") }}</span>
         <span class="text-xs text-on-surface-variant leading-tight mt-0.5">
           {{ t("common.totalSongs", { count: queueLength }) }}
@@ -77,7 +80,7 @@ const onClear = (): void => {
         <SButton
           variant="ghost"
           circle
-          size="small"
+          :size="mobile ? 40 : 'small'"
           :disabled="queueLength === 0"
           @click="scrollToCurrent"
         >
@@ -87,13 +90,19 @@ const onClear = (): void => {
           v-if="!lanRemoteQueue"
           variant="ghost"
           circle
-          size="small"
+          :size="mobile ? 40 : 'small'"
           :disabled="queueLength === 0"
           @click="clearConfirmOpen = true"
         >
           <template #icon><IconLucideTrash2 /></template>
         </SButton>
-        <SButton variant="ghost" circle size="small" @click="$emit('close')">
+        <SButton
+          variant="ghost"
+          circle
+          :size="mobile ? 40 : 'small'"
+          :aria-label="t('common.close')"
+          @click="$emit('close')"
+        >
           <template #icon><IconLucideX /></template>
         </SButton>
       </div>
@@ -127,7 +136,7 @@ const onClear = (): void => {
               :class="[
                 index === activePlayIndex
                   ? 'bg-primary/20 text-primary'
-                  : 'hover:bg-on-surface/8 active:bg-on-surface/14',
+                  : 'can-hover:hover:bg-on-surface/8 active:bg-on-surface/14',
                 isDragging && draggedIndex === index ? 'opacity-30' : 'opacity-100',
               ]"
               @click="onPlay(index)"
@@ -162,8 +171,13 @@ const onClear = (): void => {
                 v-if="!lanRemoteQueue"
                 variant="ghost"
                 circle
-                size="tiny"
-                class="opacity-0 group-hover:opacity-100"
+                :size="mobile ? 36 : 'tiny'"
+                :class="
+                  mobile
+                    ? 'shrink-0 opacity-70 active:opacity-100'
+                    : 'opacity-0 can-hover:group-hover:opacity-100'
+                "
+                :aria-label="`${t('common.delete')} ${item.title}`"
                 @click.stop="removeAt(index)"
               >
                 <template #icon><IconLucideX /></template>

@@ -6,6 +6,7 @@ import QueuePopover from "@/components/list/QueuePopover.vue";
 
 const status = useStatusStore();
 const settings = useSettingsStore();
+const classic = computed(() => settings.appearance.mobileUiStyle !== "am");
 const liquidGlassEnabled = computed(() => settings.appearance.advancedEffects);
 const { mobileQueueOpen } = storeToRefs(status);
 
@@ -103,7 +104,7 @@ const onPointerEnd = (event: PointerEvent): void => {
         v-if="mobileQueueOpen"
         ref="sheetRef"
         class="mobile-queue-sheet"
-        :class="liquidGlassEnabled ? 'liquid-glass-popup' : ''"
+        :class="{ classic, 'liquid-glass-popup': liquidGlassEnabled }"
         :style="sheetStyle"
         @pointerdown.stop="onPointerDown"
         @pointermove.stop="onPointerMove"
@@ -117,7 +118,7 @@ const onPointerEnd = (event: PointerEvent): void => {
         <div data-mobile-queue-drag class="mobile-queue-drag-zone">
           <div class="mobile-queue-grip" />
         </div>
-        <QueuePopover :drag-sort="false" @close="close" />
+        <QueuePopover :mobile="classic" :drag-sort="false" @close="close" />
       </div>
     </Transition>
   </Teleport>
@@ -164,6 +165,21 @@ const onPointerEnd = (event: PointerEvent): void => {
   overscroll-behavior: contain;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
+}
+
+.mobile-queue-sheet.classic {
+  height: min(78dvh, 640px);
+  max-height: calc(100dvh - 16px - var(--safe-area-top, 0px));
+}
+
+.mobile-queue-sheet.classic .mobile-queue-drag-zone {
+  padding: 12px 0 8px;
+}
+
+/* 标题下拉交给抽屉处理，避免 WebView 接管纵向滚动并取消指针事件。 */
+.mobile-queue-sheet :deep([data-mobile-queue-drag]) {
+  touch-action: none;
+  user-select: none;
 }
 
 .mobile-queue-drag-zone {
